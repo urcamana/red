@@ -1,13 +1,13 @@
 {
   "name": "TV Box Hub",
   "short_name": "TV Box",
-  "description": "Acceso rápido a servicios del servidor TV Box",
+  "description": "Panel de control del servidor TV Box",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
   "lang": "es-AR",
   "icons": [
     {

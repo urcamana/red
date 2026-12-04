@@ -2,93 +2,323 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="description" content="Acceso rápido a servicios del servidor TV Box">
+  <meta name="description" content="Panel de control del servidor TV Box">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <title>TV Box Hub</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-    .container { width: 100%; max-width: 480px; }
-    header { text-align: center; margin-bottom: 20px; }
-    h1 { font-size: 1.5rem; margin: 0 0 8px; }
-    .switch-box { display: flex; background: #1e293b; border-radius: 12px; padding: 4px; margin-bottom: 20px; border: 1px solid #334155; }
-    .switch-btn { flex: 1; padding: 10px; border: none; background: transparent; color: #94a3b8; font-weight: 600; border-radius: 8px; cursor: pointer; transition: 0.2s; }
-    .switch-btn.active { background: #3b82f6; color: #fff; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 18px 14px; text-decoration: none; color: #f8fafc; display: flex; flex-direction: column; align-items: center; text-align: center; transition: transform 0.15s, border-color 0.15s; }
-    .card:active { transform: scale(0.96); border-color: #3b82f6; }
-    .icon { font-size: 2rem; margin-bottom: 8px; }
-    .title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
-    .sub { font-size: 0.75rem; color: #94a3b8; }
-    footer { margin-top: 24px; font-size: 0.75rem; color: #64748b; text-align: center; }
+    :root {
+      --bg: #0b1220;
+      --bg2: #111827;
+      --card: #1a2332;
+      --card-hover: #243044;
+      --border: #2a3648;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent2: #60a5fa;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --radius: 16px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 16px 16px calc(20px + var(--safe-bottom));
+      display: flex;
+      justify-content: center;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+      padding-top: 8px;
+    }
+
+    .logo {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #1e3a5f, #0f172a);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .ip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--accent2);
+      font-weight: 500;
+    }
+
+    .ip-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    }
+
+    /* Mode switch */
+    .switch-box {
+      display: flex;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 22px;
+    }
+
+    .switch-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 11px 8px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .switch-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.35);
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 4px 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid.single {
+      grid-template-columns: 1fr;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 12px;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-height: 118px;
+      transition: transform 0.12s ease, background 0.12s, border-color 0.12s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:active {
+      transform: scale(0.96);
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+
+    .card .icon {
+      font-size: 1.85rem;
+      margin-bottom: 8px;
+      line-height: 1;
+    }
+
+    .card .title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 3px;
+      line-height: 1.2;
+    }
+
+    .card .sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .card.wide {
+      flex-direction: row;
+      text-align: left;
+      align-items: center;
+      gap: 14px;
+      min-height: 72px;
+      padding: 14px 16px;
+    }
+
+    .card.wide .icon {
+      margin-bottom: 0;
+      font-size: 1.7rem;
+      flex-shrink: 0;
+    }
+
+    .card.wide .text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card.wide .chev {
+      color: var(--muted);
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 0.7rem;
+      color: #64748b;
+      line-height: 1.4;
+    }
+
+    footer strong {
+      color: #94a3b8;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="wrap">
     <header>
-      <h1>🖥️ Servidor TV Box</h1>
-      <div id="ip-label" style="font-size: 0.85rem; color: #38bdf8;">Tailscale: 100.122.179.65</div>
+      <div class="logo" aria-hidden="true">🖥️</div>
+      <h1>Servidor TV Box</h1>
+      <div class="ip-pill">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="ip-label">Tailscale: 100.122.179.65</span>
+      </div>
     </header>
 
-    <div class="switch-box">
-      <button id="btn-ts" class="switch-btn active" onclick="setMode('ts')">🌐 Tailscale (4G / Remoto)</button>
-      <button id="btn-lan" class="switch-btn" onclick="setMode('lan')">🏠 Wi-Fi Local</button>
+    <div class="switch-box" role="group" aria-label="Modo de conexión">
+      <button type="button" id="btn-ts" class="switch-btn active" onclick="setMode('ts')">🌐 Tailscale</button>
+      <button type="button" id="btn-lan" class="switch-btn" onclick="setMode('lan')">🏠 Wi-Fi Local</button>
     </div>
 
-    <div class="grid">
-      <a class="card" data-proto="http" data-port="8080">
-        <div class="icon">🛡️</div>
-        <div class="title">AdGuard Home</div>
-        <div class="sub">Bloqueo de anuncios</div>
-      </a>
-      <a class="card" data-proto="https" data-port="9090">
-        <div class="icon">⚙️</div>
-        <div class="title">Cockpit</div>
-        <div class="sub">Monitor y Terminal</div>
-      </a>
-      <a class="card" data-proto="http" data-port="8085">
-        <div class="icon">🕹️</div>
-        <div class="title">Arcade Retro</div>
-        <div class="sub">EmulatorJS</div>
-      </a>
-      <a class="card" data-proto="http" data-port="8086">
-        <div class="icon">📚</div>
-        <div class="title">Biblioteca</div>
-        <div class="sub">Libros PDF / EPUB</div>
-      </a>
-      <a class="card" href="tailscale://">
-        <div class="icon">🔑</div>
-        <div class="title">Abrir Tailscale</div>
-        <div class="sub">Activar túnel VPN</div>
-      </a>
-    </div>
+    <section class="section">
+      <div class="section-title">Sistema</div>
+      <div class="grid">
+        <a class="card" data-proto="http" data-port="8080">
+          <div class="icon">🛡️</div>
+          <div class="title">AdGuard</div>
+          <div class="sub">Bloqueo de anuncios</div>
+        </a>
+        <a class="card" data-proto="https" data-port="9090">
+          <div class="icon">⚙️</div>
+          <div class="title">Cockpit</div>
+          <div class="sub">Monitor y terminal</div>
+        </a>
+      </div>
+    </section>
 
-    <footer>Armbian S905L-B • Acceso privado vía Tailscale</footer>
+    <section class="section">
+      <div class="section-title">Apps</div>
+      <div class="grid">
+        <a class="card" data-proto="http" data-port="8085">
+          <div class="icon">🕹️</div>
+          <div class="title">Arcade Retro</div>
+          <div class="sub">EmulatorJS · ROMs</div>
+        </a>
+        <a class="card" data-proto="http" data-port="8086">
+          <div class="icon">📚</div>
+          <div class="title">Biblioteca</div>
+          <div class="sub">PDF · EPUB</div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">Conexión</div>
+      <div class="grid single">
+        <a class="card wide" href="tailscale://">
+          <div class="icon">🔑</div>
+          <div class="text">
+            <div class="title">Abrir Tailscale</div>
+            <div class="sub">Activar túnel VPN en el celular</div>
+          </div>
+          <div class="chev">›</div>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <strong>Armbian S905L-B</strong><br>
+      Acceso privado · Tailscale / red local
+    </footer>
   </div>
 
   <script>
     const IPS = { ts: '100.122.179.65', lan: '192.168.1.82' };
+
     function setMode(mode) {
       localStorage.setItem('tvbox_mode', mode);
       document.getElementById('btn-ts').classList.toggle('active', mode === 'ts');
       document.getElementById('btn-lan').classList.toggle('active', mode === 'lan');
-      document.getElementById('ip-label').textContent = (mode === 'ts' ? 'Tailscale: ' : 'Red Local: ') + IPS[mode];
+      document.getElementById('ip-label').textContent =
+        (mode === 'ts' ? 'Tailscale: ' : 'Red local: ') + IPS[mode];
+
       document.querySelectorAll('.card[data-port]').forEach(card => {
         const proto = card.getAttribute('data-proto');
         const port = card.getAttribute('data-port');
         card.href = `${proto}://${IPS[mode]}:${port}`;
       });
     }
+
     setMode(localStorage.getItem('tvbox_mode') || 'ts');
 
-    // Registrar Service Worker (PWA)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
