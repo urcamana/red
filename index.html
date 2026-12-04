@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Acceso rápido a servicios del servidor TV Box">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <title>TV Box Hub</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+    .container { width: 100%; max-width: 480px; }
+    header { text-align: center; margin-bottom: 20px; }
+    h1 { font-size: 1.5rem; margin: 0 0 8px; }
+    .switch-box { display: flex; background: #1e293b; border-radius: 12px; padding: 4px; margin-bottom: 20px; border: 1px solid #334155; }
+    .switch-btn { flex: 1; padding: 10px; border: none; background: transparent; color: #94a3b8; font-weight: 600; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+    .switch-btn.active { background: #3b82f6; color: #fff; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 18px 14px; text-decoration: none; color: #f8fafc; display: flex; flex-direction: column; align-items: center; text-align: center; transition: transform 0.15s, border-color 0.15s; }
+    .card:active { transform: scale(0.96); border-color: #3b82f6; }
+    .icon { font-size: 2rem; margin-bottom: 8px; }
+    .title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+    .sub { font-size: 0.75rem; color: #94a3b8; }
+    footer { margin-top: 24px; font-size: 0.75rem; color: #64748b; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🖥️ Servidor TV Box</h1>
+      <div id="ip-label" style="font-size: 0.85rem; color: #38bdf8;">Tailscale: 100.122.179.65</div>
+    </header>
+
+    <div class="switch-box">
+      <button id="btn-ts" class="switch-btn active" onclick="setMode('ts')">🌐 Tailscale (4G / Remoto)</button>
+      <button id="btn-lan" class="switch-btn" onclick="setMode('lan')">🏠 Wi-Fi Local</button>
+    </div>
+
+    <div class="grid">
+      <a class="card" data-proto="http" data-port="8080">
+        <div class="icon">🛡️</div>
+        <div class="title">AdGuard Home</div>
+        <div class="sub">Bloqueo de anuncios</div>
+      </a>
+      <a class="card" data-proto="http" data-port="8081">
+        <div class="icon">⬇️</div>
+        <div class="title">qBittorrent</div>
+        <div class="sub">Descargas 24/7</div>
+      </a>
+      <a class="card" data-proto="https" data-port="9090">
+        <div class="icon">⚙️</div>
+        <div class="title">Cockpit</div>
+        <div class="sub">Monitor y Terminal</div>
+      </a>
+      <a class="card" data-proto="http" data-port="8085">
+        <div class="icon">🕹️</div>
+        <div class="title">Arcade Retro</div>
+        <div class="sub">EmulatorJS</div>
+      </a>
+      <a class="card" data-proto="http" data-port="8086">
+        <div class="icon">📚</div>
+        <div class="title">Biblioteca</div>
+        <div class="sub">Libros PDF / EPUB</div>
+      </a>
+      <a class="card" href="tailscale://">
+        <div class="icon">🔑</div>
+        <div class="title">Abrir Tailscale</div>
+        <div class="sub">Activar túnel VPN</div>
+      </a>
+    </div>
+
+    <footer>Armbian S905L-B • Acceso privado vía Tailscale</footer>
+  </div>
+
+  <script>
+    const IPS = { ts: '100.122.179.65', lan: '192.168.1.82' };
+    function setMode(mode) {
+      localStorage.setItem('tvbox_mode', mode);
+      document.getElementById('btn-ts').classList.toggle('active', mode === 'ts');
+      document.getElementById('btn-lan').classList.toggle('active', mode === 'lan');
+      document.getElementById('ip-label').textContent = (mode === 'ts' ? 'Tailscale: ' : 'Red Local: ') + IPS[mode];
+      document.querySelectorAll('.card[data-port]').forEach(card => {
+        const proto = card.getAttribute('data-proto');
+        const port = card.getAttribute('data-port');
+        card.href = `${proto}://${IPS[mode]}:${port}`;
+      });
+    }
+    setMode(localStorage.getItem('tvbox_mode') || 'ts');
+
+    // Registrar Service Worker (PWA)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
