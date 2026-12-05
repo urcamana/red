@@ -1,7 +1,7 @@
 {
-  "name": "TV Box Hub",
+  "name": "TV Box",
   "short_name": "TV Box",
-  "description": "Panel de control del servidor TV Box",
+  "description": "Juegos, libros y pasatiempos del servidor casero",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -11,19 +11,19 @@
   "lang": "es-AR",
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

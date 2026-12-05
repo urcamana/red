@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Configuración del servidor TV Box">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <title>TV Box · Configuración</title>
+  <style>
+    :root {
+      --bg: #0b1220; --bg2: #111827; --card: #1a2332; --card-hover: #243044;
+      --border: #2a3648; --text: #f1f5f9; --muted: #94a3b8;
+      --accent: #3b82f6; --accent2: #60a5fa; --ok: #22c55e; --bad: #ef4444;
+      --warn: #f59e0b; --radius: 16px;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-t: env(safe-area-inset-top, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100dvh;
+      padding: calc(12px + var(--safe-t)) 14px calc(18px + var(--safe-b));
+      display: flex; justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 460px; }
+
+    .topbar {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+    }
+    .back {
+      width: 40px; height: 40px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none; flex-shrink: 0;
+    }
+    .back:active { background: var(--card-hover); }
+    .topbar h1 { font-size: 1.15rem; font-weight: 700; flex: 1; }
+    .warn-note {
+      background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.3);
+      color: #fde68a; border-radius: 12px; padding: 10px 12px; font-size: .75rem;
+      line-height: 1.4; margin-bottom: 14px;
+    }
+
+    .status-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .ip-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+      border-radius: 999px; background: var(--bg2); border: 1px solid var(--border);
+      font-size: .74rem; color: var(--accent2); font-weight: 500;
+    }
+    .ip-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+    .ip-pill .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px rgba(34,197,94,.22); }
+    .ip-pill .dot.bad { background: var(--bad); box-shadow: 0 0 0 3px rgba(239,68,68,.2); }
+    .ip-pill.active-mode { border-color: var(--accent); background: rgba(59,130,246,.1); }
+
+    .switch-box {
+      display: flex; background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 4px; margin-bottom: 18px;
+    }
+    .switch-btn {
+      flex: 1; border: none; background: transparent; color: var(--muted);
+      font-size: .8rem; font-weight: 600; padding: 11px 6px; border-radius: 11px;
+      cursor: pointer; transition: background .15s, color .15s, box-shadow .15s;
+    }
+    .switch-btn.active {
+      background: var(--accent); color: #fff; box-shadow: 0 2px 10px rgba(59,130,246,.35);
+    }
+
+    .section { margin-bottom: 18px; }
+    .section-title {
+      font-size: .68rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--muted); margin: 0 4px 9px;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px 11px; text-decoration: none; color: var(--text);
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      min-height: 110px; transition: transform .12s, background .12s, border-color .12s;
+      cursor: pointer; user-select: none;
+    }
+    .card:active { transform: scale(0.96); background: var(--card-hover); border-color: var(--accent); }
+    .card .icon { font-size: 1.65rem; margin-bottom: 7px; line-height: 1; }
+    .card .title { font-weight: 700; font-size: .9rem; margin-bottom: 2px; line-height: 1.2; }
+    .card .sub { font-size: .7rem; color: var(--muted); line-height: 1.3; }
+
+    .util-stack { display: flex; flex-direction: column; gap: 8px; }
+    .util {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+    }
+    .util .icon { font-size: 1.35rem; flex-shrink: 0; }
+    .util .text { flex: 1; min-width: 0; }
+    .util .title { font-weight: 700; font-size: .85rem; margin-bottom: 2px; }
+    .util .sub { font-size: .7rem; color: var(--muted); word-break: break-all; }
+    .util .copy {
+      flex-shrink: 0; border: 1px solid var(--border); background: var(--bg2);
+      color: var(--accent2); font-size: .72rem; font-weight: 600;
+      padding: 8px 10px; border-radius: 10px; cursor: pointer;
+    }
+    .util .copy.done { background: rgba(34,197,94,.15); border-color: var(--ok); color: var(--ok); }
+
+    .samba-list {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 14px; font-size: .78rem; color: var(--muted); line-height: 1.55;
+    }
+    .samba-list code {
+      color: var(--accent2); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .74rem;
+    }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(24px + var(--safe-b));
+      transform: translateX(-50%) translateY(120%);
+      background: #1e293b; border: 1px solid var(--border); color: var(--text);
+      padding: 10px 16px; border-radius: 12px; font-size: .8rem; font-weight: 600;
+      z-index: 50; transition: transform .25s ease; pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    footer {
+      margin-top: 8px; text-align: center; font-size: .68rem; color: #64748b; line-height: 1.45;
+    }
+    footer strong { color: #94a3b8; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back" href="./index.html" aria-label="Volver">‹</a>
+      <h1>Configuración</h1>
+    </div>
+
+    <div class="warn-note">
+      ⚠️ Área técnica. Cambiar opciones de AdGuard o Cockpit puede afectar internet o el servidor.
+    </div>
+
+    <div class="status-row">
+      <div class="ip-pill" id="pill-ts">
+        <span class="dot" id="dot-ts"></span>
+        <span>TS 100.122.179.65</span>
+      </div>
+      <div class="ip-pill" id="pill-lan">
+        <span class="dot" id="dot-lan"></span>
+        <span>LAN 192.168.1.82</span>
+      </div>
+    </div>
+
+    <div class="switch-box" role="group" aria-label="Modo de conexión">
+      <button type="button" id="btn-ts" class="switch-btn" onclick="setMode('ts', true)">🌐 Tailscale</button>
+      <button type="button" id="btn-lan" class="switch-btn" onclick="setMode('lan', true)">🏠 Wi-Fi Local</button>
+    </div>
+
+    <section class="section">
+      <div class="section-title">Sistema</div>
+      <div class="grid">
+        <a class="card link" data-proto="http" data-port="8080" target="_blank" rel="noopener">
+          <div class="icon">🛡️</div>
+          <div class="title">AdGuard</div>
+          <div class="sub">DNS · bloqueo anuncios</div>
+        </a>
+        <a class="card link" data-proto="https" data-port="9090" target="_blank" rel="noopener">
+          <div class="icon">⚙️</div>
+          <div class="title">Cockpit</div>
+          <div class="sub">Monitor y terminal</div>
+        </a>
+        <a class="card link" data-proto="http" data-port="8088" target="_blank" rel="noopener" style="grid-column:1/-1">
+          <div class="icon">📁</div>
+          <div class="title">FileBrowser</div>
+          <div class="sub">Subir / bajar ROMs, libros e ISOs</div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">Red &amp; Consolas</div>
+      <div class="util-stack">
+        <div class="util">
+          <div class="icon">🎮</div>
+          <div class="text">
+            <div class="title">ps3netsrv</div>
+            <div class="sub" data-copy-host data-copy-port="38008">—:38008</div>
+          </div>
+          <button type="button" class="copy" data-copy-port="38008">Copiar</button>
+        </div>
+        <div class="util">
+          <div class="icon">🔑</div>
+          <div class="text">
+            <div class="title">KMS (vlmcsd)</div>
+            <div class="sub" data-copy-host data-copy-port="1688">—:1688</div>
+          </div>
+          <button type="button" class="copy" data-copy-port="1688">Copiar</button>
+        </div>
+        <div class="samba-list" id="samba-box">
+          <strong style="color:var(--text)">Samba (solo LAN)</strong><br>
+          <code>\\192.168.1.82\PS3</code><br>
+          <code>\\192.168.1.82\ROMS</code><br>
+          <code>\\192.168.1.82\LIBROS</code><br>
+          <code>\\192.168.1.82\USB</code>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">VPN</div>
+      <div class="grid" style="grid-template-columns:1fr">
+        <a class="card link" id="btn-tailscale" href="#" style="flex-direction:row;text-align:left;min-height:64px;padding:12px 14px;gap:12px">
+          <div class="icon" style="margin:0;font-size:1.4rem">🔐</div>
+          <div style="flex:1;text-align:left">
+            <div class="title">Abrir Tailscale</div>
+            <div class="sub">App VPN en el celular</div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <strong>Armbian S905L-B</strong><br>
+      Solo para administración
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const IPS = { ts: '100.122.179.65', lan: '192.168.1.82' };
+    const PROBE_PORT = 8088;
+    const PROBE_MS = 1500;
+    let currentMode = localStorage.getItem('tvbox_mode') || 'ts';
+    let reach = { ts: null, lan: null };
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function setDots() {
+      ['ts', 'lan'].forEach((k) => {
+        const dot = document.getElementById('dot-' + k);
+        const pill = document.getElementById('pill-' + k);
+        dot.classList.remove('ok', 'bad');
+        if (reach[k] === true) dot.classList.add('ok');
+        else if (reach[k] === false) dot.classList.add('bad');
+        pill.classList.toggle('active-mode', currentMode === k);
+      });
+    }
+
+    function setMode(mode, manual) {
+      currentMode = mode;
+      if (manual) localStorage.setItem('tvbox_mode', mode);
+      document.getElementById('btn-ts').classList.toggle('active', mode === 'ts');
+      document.getElementById('btn-lan').classList.toggle('active', mode === 'lan');
+      setDots();
+      const ip = IPS[mode];
+      document.querySelectorAll('a.link[data-port]').forEach((a) => {
+        const proto = a.getAttribute('data-proto');
+        const port = a.getAttribute('data-port');
+        const path = a.getAttribute('data-path') || '';
+        a.href = `${proto}://${ip}:${port}${path}`;
+      });
+      document.querySelectorAll('[data-copy-host]').forEach((el) => {
+        el.textContent = `${ip}:${el.getAttribute('data-copy-port')}`;
+      });
+      const samba = document.getElementById('samba-box');
+      if (samba) samba.style.opacity = mode === 'lan' ? '1' : '0.45';
+    }
+
+    function probe(ip) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), PROBE_MS);
+      return fetch(`http://${ip}:${PROBE_PORT}/`, { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal })
+        .then(() => true).catch(() => false).finally(() => clearTimeout(t));
+    }
+
+    async function autoDetect() {
+      const [lanOk, tsOk] = await Promise.all([probe(IPS.lan), probe(IPS.ts)]);
+      reach.lan = lanOk; reach.ts = tsOk;
+      if (lanOk) setMode('lan', false);
+      else if (tsOk) setMode('ts', false);
+      else setMode(currentMode, false);
+      setDots();
+    }
+
+    document.querySelectorAll('.copy').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const port = btn.getAttribute('data-copy-port');
+        const text = `${IPS[currentMode]}:${port}`;
+        try { await navigator.clipboard.writeText(text); }
+        catch {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.classList.add('done'); btn.textContent = 'OK';
+        toast('Copiado: ' + text);
+        setTimeout(() => { btn.classList.remove('done'); btn.textContent = 'Copiar'; }, 1200);
+      });
+    });
+
+    document.getElementById('btn-tailscale').addEventListener('click', (e) => {
+      e.preventDefault();
+      const ua = navigator.userAgent || '';
+      if (/Android/i.test(ua)) {
+        window.location.href = 'intent://#Intent;scheme=tailscale;package=com.tailscale.ipn;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.tailscale.ipn;end';
+        return;
+      }
+      if (/iPhone|iPad|iPod/i.test(ua)) {
+        window.location.href = 'tailscale://';
+        setTimeout(() => window.open('https://apps.apple.com/app/tailscale/id1470499037', '_blank', 'noopener'), 700);
+        return;
+      }
+      window.location.href = 'tailscale://';
+      setTimeout(() => window.open('https://login.tailscale.com/admin/machines', '_blank', 'noopener'), 600);
+    });
+
+    setMode(currentMode, false);
+    autoDetect();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>
